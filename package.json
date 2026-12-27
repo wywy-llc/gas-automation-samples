@@ -1,0 +1,15 @@
+{
+  "name": "gas-automation-samples",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "jasmine-core": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

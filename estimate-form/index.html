@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; padding: 0 1rem; }
+      label { display: block; margin-bottom: 1rem; }
+      input, select { display: block; width: 100%; box-sizing: border-box; padding: .5rem; font-size: 1rem; }
+      button { padding: .75rem 2rem; font-size: 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>見積依頼</h1>
+    <form id="form">
+      <label>会社名 <input name="company" required maxlength="100"></label>
+      <label>メールアドレス <input name="email" type="email" required></label>
+      <label>商品
+        <select name="product" required>
+          <option value="">選んでください</option>
+          <? for (const name of productNames) { ?>
+            <option value="<?= name ?>"><?= name ?></option>
+          <? } ?>
+        </select>
+      </label>
+      <label>数量 <input name="quantity" type="number" min="1" max="9999" value="1" required></label>
+      <button id="submit">送信する</button>
+    </form>
+    <p id="message" role="status"></p>
+
+    <script>
+      const form = document.getElementById('form');
+      const button = document.getElementById('submit');
+      const message = document.getElementById('message');
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault(); // browser の標準の送信を止める
+        button.disabled = true; // 二重の送信を防ぐ
+        message.textContent = '送信しています…';
+
+        google.script.run
+          .withSuccessHandler((receiptNo) => {
+            form.hidden = true;
+            message.textContent = `受け付けました。受付番号は ${receiptNo} です。`;
+          })
+          .withFailureHandler((error) => {
+            button.disabled = false;
+            message.textContent = `送信できませんでした。${error.message}`;
+          })
+          .submitRequest(form);
+      });
+    </script>
+  </body>
+</html>
