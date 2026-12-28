@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import vm from 'node:vm';
 import { loadGas, plain } from './load.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -48,6 +49,19 @@ test('問い合わせ: 項目が欠けたメールは、空の値になる', () 
     名前: '山田',
     メールアドレス: '',
     電話番号: '',
+    ご質問: '見積の相談',
+  });
+});
+
+test('問い合わせ: 項目名に括弧などの記号が入っていても、値を取り出す', () => {
+  const gas = loadGas('inquiry-mail-to-sheet/Code.gs');
+  const fields = ['お名前(必須)', 'ご予算[万円]', '電話・FAX?', 'ご質問'];
+  vm.runInContext(`FIELDS.splice(0, FIELDS.length, ...${JSON.stringify(fields)})`, gas);
+  const body = ['お名前(必須)：', '山田', 'ご予算[万円]: 50', '電話・FAX?：', '090-1234-5678', 'ご質問：', '見積の相談'];
+  assert.deepEqual(plain(gas.parseInquiry_(body.join('\n'))), {
+    'お名前(必須)': '山田',
+    'ご予算[万円]': '50',
+    '電話・FAX?': '090-1234-5678',
     ご質問: '見積の相談',
   });
 });

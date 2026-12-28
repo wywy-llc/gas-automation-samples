@@ -63,15 +63,20 @@ function toRow_(message) {
 /** 「項目名：」の次から、次の「項目名：」の前までを取り出す */
 function parseInquiry_(body) {
   const text = body.replace(/\r\n/g, '\n');
-  const labels = FIELDS.join('|');
+  const labels = FIELDS.map(escapeRegExp_).join('|');
   const inquiry = {};
   for (const field of FIELDS) {
-    const pattern = new RegExp(`^${field}[：:]([\\s\\S]*?)(?=^(?:${labels})[：:]|(?![\\s\\S]))`, 'm');
+    const pattern = new RegExp(`^${escapeRegExp_(field)}[：:]([\\s\\S]*?)(?=^(?:${labels})[：:]|(?![\\s\\S]))`, 'm');
     const matched = text.match(pattern);
     const lines = matched ? matched[1].trim().split('\n') : [];
     inquiry[field] = lines.map((line) => line.trim()).join('\n');
   }
   return inquiry;
+}
+
+/** 項目名の「(必須)」などの記号を、正規表現の記号ではなく文字として扱わせる */
+function escapeRegExp_(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** 送信者が入れた文字を、数式や数値として扱わせない */
